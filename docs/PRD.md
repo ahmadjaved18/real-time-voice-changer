@@ -246,6 +246,25 @@ client. This matches exactly what the team lead asked for.
 Goal: prove the whole vision — **engine on the Mac, user laptop stays light, cloned voice into Zoom** —
 using the prebuilt VCClient, before investing in the custom app (Phase B). See §11 for the architecture.
 
+### 15.0 What's in the repo vs. what you download (READ FIRST)
+
+**✅ You GET these when you clone the repo:**
+- `docs/` — this PRD + ARCHITECTURE + TRAINING-COLAB
+- `models/` — the **trained voice** (`myvoice_300e_7800s.pth` + `myvoice.index`) — ready to load
+- `recordings/` — the source audio
+
+**⬇️ NOT in the repo — download / install these yourself** (they were excluded because they're large
+and re-downloadable — GitHub blocks files >100 MB):
+
+| Thing | Why it's not in the repo | What to do |
+|---|---|---|
+| **VCClient app** (was `tools/`) | 2.5 GB + files >100 MB; and you need the **Mac** build anyway, not the Windows one | Download the Mac version — link in §15.1 |
+| **RVC helper models** (hubert / contentvec / rmvpe) | Big; VCClient fetches them itself | **Nothing** — auto-downloads on first run |
+| **VB-CABLE** (virtual mic) | OS-level audio driver, per machine | Install on the laptop running the client (§15.2) |
+
+**Bottom line:** cloning gives you the **trained voice** already. You only need to download **VCClient (Mac)**
+and **VB-CABLE**, then load the voice into VCClient. That's it.
+
 ### 15.1 On the team lead's Mac (the SERVER — does the AI work)
 1. **Download VCClient for Mac (Apple Silicon):**
    `https://huggingface.co/wok000/vcclient000/resolve/main/vcclient_mac_2.0.78-beta.zip` (~0.5 GB)
@@ -254,8 +273,9 @@ using the prebuilt VCClient, before investing in the custom app (Phase B). See �
    - macOS blocks unsigned apps: **Ctrl+click → Open**, then confirm.
    - **Allow microphone access** if prompted (System Settings → Privacy → Microphone).
 4. **First run downloads helper models** (one-time). Wait until it prints it's ready (serves on port **18000**).
-5. **Copy our model files to the Mac** (`myvoice_300e_7800s.pth` + `myvoice.index`) and **load them** in
-   VCClient (thumbnail strip → `edit` → empty slot → Voice Changer Type = **RVC** → select the two files → upload).
+5. **Load the trained voice** into VCClient — the files are **already in the cloned repo's `models/` folder**
+   (`myvoice_300e_7800s.pth` + `myvoice.index`). In VCClient: thumbnail strip → `edit` → empty slot →
+   Voice Changer Type = **RVC** → select those two files → upload.
 6. **Get the Mac's local IP** (System Settings → Wi-Fi → Details → e.g. `192.168.1.50`).
 7. **Allow the port through the Mac firewall** so the laptop can connect.
 8. **Keep the VCClient window running** — it *is* the server.
