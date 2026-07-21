@@ -1,0 +1,19 @@
+DROP YOUR VOICE RECORDING IN THIS FOLDER
+========================================
+
+What to record:
+- 5 to 10 minutes of YOUR voice talking.
+- Quiet room. No music, no background noise, no echo.
+- Speak naturally and with variety: normal sentences, some questions,
+  some emphasis, calm and energetic. Reading an article aloud is perfect.
+- Only your voice. Avoid long silent gaps.
+
+File format:
+- WAV is best. M4A (from Windows Sound Recorder) is also fine --
+  it will be converted automatically with ffmpeg.
+- Name it something simple like:  myvoice.m4a  or  myvoice.wav
+
+After you save it here, tell Claude the filename and it will:
+  1. Convert + clean it into a training dataset
+  2. Walk you through training on Google Colab (free GPU)
+  3. Test the finished voice model on this laptop

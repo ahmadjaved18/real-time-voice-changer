@@ -1,0 +1,17 @@
+# Prebuilt VCClient runtime app — 2.5GB, re-downloadable, has files >100MB (GitHub blocks those)
+tools/
+
+# Python environments / caches (re-creatable)
+.venv/
+.venv-rvc/
+__pycache__/
+*.pyc
+
+# Old test outputs
+out/
+out_hq/
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
