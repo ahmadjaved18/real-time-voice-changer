@@ -1,15 +1,22 @@
-# Prebuilt VCClient runtime app — 2.5GB, re-downloadable, has files >100MB (GitHub blocks those)
+# Prebuilt VCClient runtime app (huge, re-downloadable)
 tools/
 
-# Python environments / caches (re-creatable)
+# Applio engine — cloned fresh by setup at a pinned commit (not stored in the repo)
+engines/
+
+# Python environments & caches (recreated by setup on each machine)
 .venv/
 .venv-rvc/
+.venv-engine/
+.pipcache/
 __pycache__/
 *.pyc
 
-# Old test outputs
+# Generated at runtime
 out/
 out_hq/
+out_local/
+train_data/
 
 # OS junk
 .DS_Store

@@ -1,0 +1,6 @@
+# Shell scripts run on macOS/Linux — they MUST keep LF line endings
+# (CRLF would cause "bad interpreter" / "^M" errors on the Mac).
+*.command  text eol=lf
+*.sh       text eol=lf
+run.command   text eol=lf
+setup.command text eol=lf

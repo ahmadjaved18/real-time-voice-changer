@@ -1,0 +1,5 @@
+# Our app's extra libraries (the AI stack comes from engines/applio/requirements.txt).
+fastapi
+uvicorn
+python-multipart
+soundfile

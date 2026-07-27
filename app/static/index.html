@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Cloner</title>
+<style>
+  :root { --bg:#0d1020; --card:#181c30; --card2:#12162a; --line:#2a2f4a; --txt:#eef0fb; --mut:#9198bd; --acc:#6c8cff; --acc2:#a855f7; --ok:#38d39f; --rec:#ff4d6d; --warn:#f5a623; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,'Segoe UI',Roboto,sans-serif; background:radial-gradient(1200px 600px at 50% -10%,#1b2148,#0d1020); color:var(--txt); min-height:100vh; }
+  .wrap { max-width:640px; margin:0 auto; padding:30px 20px 70px; }
+  h1 { font-size:28px; margin:0 0 4px; letter-spacing:-.5px; }
+  h1 span { background:linear-gradient(90deg,var(--acc),var(--acc2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { color:var(--mut); margin:0 0 20px; font-size:14px; }
+  .tabs { display:flex; gap:8px; background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:5px; margin-bottom:20px; }
+  .tab { flex:1; text-align:center; padding:11px; border-radius:9px; cursor:pointer; font-weight:600; font-size:15px; color:var(--mut); }
+  .tab.active { background:linear-gradient(90deg,var(--acc),var(--acc2)); color:#fff; }
+  .card { background:linear-gradient(180deg,var(--card),var(--card2)); border:1px solid var(--line); border-radius:16px; padding:20px; margin-bottom:16px; box-shadow:0 8px 30px rgba(0,0,0,.25); }
+  .step { display:flex; align-items:center; gap:9px; font-size:12px; color:var(--mut); margin-bottom:13px; text-transform:uppercase; letter-spacing:.06em; }
+  .num { width:22px; height:22px; border-radius:50%; background:var(--line); color:var(--txt); display:grid; place-items:center; font-size:12px; font-weight:700; }
+  select, input[type=text], input[type=number] { width:100%; background:var(--card2); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:12px; font-size:15px; }
+  input[type=file] { width:100%; color:var(--mut); font-size:13px; }
+  .btn { border:0; border-radius:12px; padding:14px 18px; font-size:15px; font-weight:650; cursor:pointer; color:#fff; width:100%; transition:.15s; }
+  .btn:active { transform:translateY(1px); }
+  .btn-rec { background:var(--rec); display:flex; align-items:center; justify-content:center; gap:10px; }
+  .btn-rec.on { background:#c81e45; animation:pulse 1.1s infinite; }
+  .btn-go { background:linear-gradient(90deg,var(--acc),var(--acc2)); font-size:16px; padding:15px; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  @keyframes pulse { 50%{ box-shadow:0 0 0 8px rgba(255,77,109,.15); } }
+  .dot { width:9px; height:9px; border-radius:50%; background:#fff; }
+  .btn-rec.on .dot { animation:blink 1s infinite; }
+  @keyframes blink { 50%{ opacity:.2; } }
+  .or { text-align:center; color:var(--mut); font-size:11px; margin:12px 0; letter-spacing:.1em; }
+  .sl { display:flex; justify-content:space-between; font-size:13px; margin:0 0 6px; }
+  .sl b { color:var(--acc); font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; accent-color:var(--acc); margin-bottom:16px; }
+  input[type=range]:last-child { margin-bottom:0; }
+  audio { width:100%; margin-top:10px; height:38px; }
+  .status { text-align:center; font-size:14px; min-height:22px; margin:14px 0 4px; color:var(--mut); }
+  .status.busy { color:var(--acc); } .status.done { color:var(--ok); } .status.err { color:var(--rec); }
+  .result,.hidden { display:none; } .result.show { display:block; }
+  .ab { display:grid; gap:12px; }
+  .ab .lab { font-size:12px; color:var(--mut); margin-bottom:2px; }
+  .clone-lab { color:var(--acc2)!important; font-weight:600; }
+  .foot { display:flex; justify-content:space-between; align-items:center; margin-top:12px; }
+  .dl { color:var(--acc); font-size:13px; text-decoration:none; }
+  .used { font-size:12px; color:var(--mut); }
+  .adv summary { cursor:pointer; color:var(--mut); font-size:13px; list-style:none; user-select:none; }
+  .adv summary::-webkit-details-marker { display:none; }
+  .adv[open] summary { margin-bottom:14px; color:var(--txt); }
+  .hint { font-size:12px; color:var(--mut); margin-top:9px; }
+  .timer { font-variant-numeric:tabular-nums; }
+  .note { background:rgba(245,166,35,.1); border:1px solid rgba(245,166,35,.35); border-radius:12px; padding:13px 14px; font-size:13px; color:#f7c774; margin-bottom:16px; line-height:1.5; }
+  .clips { list-style:none; padding:0; margin:12px 0 0; font-size:13px; }
+  .clips li { display:flex; justify-content:space-between; padding:8px 10px; background:var(--card2); border:1px solid var(--line); border-radius:9px; margin-bottom:6px; }
+  .clips .rm { color:var(--rec); cursor:pointer; }
+  .bar { height:10px; background:var(--card2); border:1px solid var(--line); border-radius:6px; overflow:hidden; margin:10px 0 6px; }
+  .bar > div { height:100%; background:linear-gradient(90deg,var(--acc),var(--acc2)); width:0; transition:width .5s; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎭 <span>Voice Cloner</span></h1>
+  <p class="sub">Clone a voice, or train a new one.</p>
+
+  <div class="tabs">
+    <div class="tab active" data-t="convert">🎭 Convert</div>
+    <div class="tab" data-t="train">🎓 Train a voice</div>
+  </div>
+
+  <!-- ==================== CONVERT ==================== -->
+  <div id="v-convert">
+    <div class="card">
+      <div class="step"><span class="num">1</span> Choose a voice</div>
+      <select id="voice"><option>Loading…</option></select>
+    </div>
+    <div class="card">
+      <div class="step"><span class="num">2</span> Your audio</div>
+      <button id="rec" class="btn btn-rec"><span class="dot"></span><span id="recTxt">Record</span></button>
+      <div class="or">— OR UPLOAD —</div>
+      <input type="file" id="file" accept="audio/*">
+      <div class="ab" id="srcBox" style="display:none;margin-top:12px">
+        <div><div class="lab" id="srcLab"></div><audio id="srcPlayer" controls></audio></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="step"><span class="num">3</span> Adjust</div>
+      <div class="sl"><span>Pitch</span><b id="pv">0</b></div>
+      <input type="range" id="pitch" min="-12" max="12" value="0">
+      <div class="sl"><span>Similarity (index)</span><b id="iv">0.75</b></div>
+      <input type="range" id="index" min="0" max="1" step="0.05" value="0.75">
+      <details class="adv">
+        <summary>⚙ Advanced</summary>
+        <div class="sl"><span>Protect (breath/consonants)</span><b id="prv">0.5</b></div>
+        <input type="range" id="protect" min="0" max="0.5" step="0.05" value="0.5">
+      </details>
+    </div>
+    <button id="go" class="btn btn-go" disabled>✨ Convert to clone</button>
+    <div class="status" id="status"></div>
+    <div class="card result" id="result">
+      <div class="step"><span class="num">✓</span> Result</div>
+      <div class="ab">
+        <div><div class="lab">Original</div><audio id="origPlayer" controls></audio></div>
+        <div><div class="lab clone-lab">🎭 Cloned voice</div><audio id="outPlayer" controls></audio></div>
+      </div>
+      <div class="foot"><span class="used" id="used"></span><a class="dl" id="dl" download="clone.wav">⬇ Download</a></div>
+    </div>
+  </div>
+
+  <!-- ==================== TRAIN ==================== -->
+  <div id="v-train" class="hidden">
+    <div class="note">⚡ <b>Training runs on the GPU machine.</b> On this laptop (no GPU) it works but is <b>very slow</b> — for a quick test only. On the GPU laptop a voice trains in ~30–60 min and appears here automatically.</div>
+
+    <div class="card">
+      <div class="step"><span class="num">1</span> Name the voice</div>
+      <input type="text" id="tname" placeholder="e.g. ahmad, sara, friend">
+    </div>
+    <div class="card">
+      <div class="step"><span class="num">2</span> Record voice samples <span style="text-transform:none;color:var(--mut)">(aim for 5–10 min total)</span></div>
+      <button id="trec" class="btn btn-rec"><span class="dot"></span><span id="trecTxt">Record a clip</span></button>
+      <div class="or">— OR UPLOAD —</div>
+      <input type="file" id="tfile" accept="audio/*" multiple>
+      <ul class="clips" id="clips"></ul>
+    </div>
+    <div class="card">
+      <div class="step"><span class="num">3</span> Settings</div>
+      <div class="sl"><span>Epochs (quality vs time)</span><b id="epv">300</b></div>
+      <input type="range" id="epochs" min="20" max="600" step="20" value="300">
+      <div class="hint">More epochs = better quality but longer training. 300 is a good default on GPU.</div>
+    </div>
+    <button id="tgo" class="btn btn-go" disabled>🎓 Start training</button>
+    <div class="status" id="tstatus"></div>
+    <div class="card hidden" id="tprog">
+      <div class="step"><span class="num">…</span> <span id="tstep">Training</span></div>
+      <div class="bar"><div id="tbar"></div></div>
+      <div class="hint" id="tmsg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// ---------- tabs ----------
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  $('v-convert').classList.toggle('hidden', t.dataset.t!=='convert');
+  $('v-train').classList.toggle('hidden', t.dataset.t!=='train');
+});
+
+// ==================================================================
+// CONVERT
+// ==================================================================
+let audioBlob=null, mediaRec=null, chunks=[], recTimer=null, convTimer=null;
+const KEYS=['pitch','index','protect','voice'];
+const save=()=>KEYS.forEach(k=>{const el=$(k); if(el) localStorage.setItem('vc_'+k, el.value);});
+function loadSettings(){ KEYS.forEach(k=>{const v=localStorage.getItem('vc_'+k); const el=$(k); if(v!=null&&el) el.value=v;}); syncLabels(); }
+function syncLabels(){ $('pv').textContent=$('pitch').value; $('iv').textContent=$('index').value; $('prv').textContent=$('protect').value; }
+
+function loadVoices(){
+  return fetch('/api/voices').then(r=>r.json()).then(vs=>{
+    const sel=$('voice'); const cur=sel.value;
+    if(!vs.length){ sel.innerHTML='<option value="">No voices yet — train one!</option>'; return; }
+    sel.innerHTML=vs.map(v=>`<option value="${v.id}">${v.name}</option>`).join('');
+    if(cur) sel.value=cur;
+    refreshGo();
+  });
+}
+loadVoices().then(loadSettings);
+['pitch','index','protect'].forEach(id=>$(id).oninput=()=>{syncLabels();save();});
+$('voice').onchange=save;
+
+function useBlob(b,l){ audioBlob=b; const u=URL.createObjectURL(b); $('srcPlayer').src=u; $('srcLab').textContent=l; $('srcBox').style.display='grid'; refreshGo(); }
+function refreshGo(){ $('go').disabled=!(audioBlob&&$('voice').value); }
+
+$('rec').onclick=async()=>{
+  if(mediaRec&&mediaRec.state==='recording'){ mediaRec.stop(); return; }
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRec=new MediaRecorder(s); chunks=[];
+    mediaRec.ondataavailable=e=>chunks.push(e.data);
+    mediaRec.onstop=()=>{ s.getTracks().forEach(t=>t.stop()); clearInterval(recTimer); $('rec').classList.remove('on'); $('recTxt').textContent='Record'; useBlob(new Blob(chunks,{type:'audio/webm'}),'🎙 Recorded clip'); };
+    mediaRec.start(); $('rec').classList.add('on'); let n=0;
+    const f=()=>{$('recTxt').innerHTML=`Stop · <span class="timer">${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}</span>`;}; f();
+    recTimer=setInterval(()=>{n++;f();},1000);
+  }catch(e){ $('status').className='status err'; $('status').textContent='Mic denied: '+e.message; }
+};
+$('file').onchange=e=>{ if(e.target.files[0]) useBlob(e.target.files[0],'📁 '+e.target.files[0].name); };
+
+$('go').onclick=async()=>{
+  const st=$('status'); $('result').classList.remove('show'); $('go').disabled=true; $('rec').disabled=true;
+  let n=0; st.className='status busy';
+  const f=()=>st.innerHTML=`⏳ Converting on CPU… <span class="timer">${n}s</span>`; f(); convTimer=setInterval(()=>{n++;f();},1000);
+  const fd=new FormData(); fd.append('file',audioBlob,'in.webm'); fd.append('voice',$('voice').value);
+  fd.append('pitch',$('pitch').value); fd.append('index_rate',$('index').value); fd.append('protect',$('protect').value);
+  try{
+    const r=await fetch('/api/convert',{method:'POST',body:fd}); if(!r.ok) throw new Error('server '+r.status);
+    const b=await r.blob(), u=URL.createObjectURL(b);
+    $('origPlayer').src=$('srcPlayer').src; $('outPlayer').src=u; $('dl').href=u;
+    $('used').textContent=`${$('voice').selectedOptions[0].textContent} · pitch ${$('pitch').value} · index ${$('index').value}`;
+    $('result').classList.add('show'); clearInterval(convTimer); st.className='status done'; st.innerHTML=`✅ Done in ${n}s`;
+  }catch(e){ clearInterval(convTimer); st.className='status err'; st.textContent='Error: '+e.message; }
+  $('go').disabled=false; $('rec').disabled=false;
+};
+
+// ==================================================================
+// TRAIN
+// ==================================================================
+let tClips=[], tRec=null, tChunks=[], tTimer=null, poll=null;
+$('epochs').oninput=e=>$('epv').textContent=e.target.value;
+$('tname').oninput=refreshTGo;
+function refreshTGo(){ $('tgo').disabled=!( $('tname').value.trim() && tClips.length ); }
+function renderClips(){
+  $('clips').innerHTML=tClips.map((c,i)=>`<li><span>${c.label}</span><span class="rm" data-i="${i}">✕</span></li>`).join('');
+  document.querySelectorAll('#clips .rm').forEach(x=>x.onclick=()=>{ tClips.splice(+x.dataset.i,1); renderClips(); refreshTGo(); });
+  refreshTGo();
+}
+$('trec').onclick=async()=>{
+  if(tRec&&tRec.state==='recording'){ tRec.stop(); return; }
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true});
+    tRec=new MediaRecorder(s); tChunks=[];
+    tRec.ondataavailable=e=>tChunks.push(e.data);
+    tRec.onstop=()=>{ s.getTracks().forEach(t=>t.stop()); clearInterval(tTimer); $('trec').classList.remove('on'); $('trecTxt').textContent='Record a clip';
+      tClips.push({blob:new Blob(tChunks,{type:'audio/webm'}), label:`🎙 Clip ${tClips.length+1}`}); renderClips(); };
+    tRec.start(); $('trec').classList.add('on'); let n=0;
+    const f=()=>$('trecTxt').innerHTML=`Stop · <span class="timer">${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}</span>`; f();
+    tTimer=setInterval(()=>{n++;f();},1000);
+  }catch(e){ $('tstatus').className='status err'; $('tstatus').textContent='Mic denied: '+e.message; }
+};
+$('tfile').onchange=e=>{ [...e.target.files].forEach(f=>tClips.push({blob:f,label:'📁 '+f.name})); renderClips(); };
+
+$('tgo').onclick=async()=>{
+  $('tgo').disabled=true; $('tprog').classList.remove('hidden');
+  const st=$('tstatus'); st.className='status busy'; st.textContent='Uploading clips…';
+  const fd=new FormData(); fd.append('name',$('tname').value); fd.append('epochs',$('epochs').value);
+  tClips.forEach((c,i)=>fd.append('files',c.blob,`clip${i}.webm`));
+  try{
+    const r=await fetch('/api/train/start',{method:'POST',body:fd}); const d=await r.json();
+    if(!d.started) throw new Error('could not start');
+    st.textContent='Training started…'; watch(d.name);
+  }catch(e){ st.className='status err'; st.textContent='Error: '+e.message; $('tgo').disabled=false; }
+};
+function watch(name){
+  clearInterval(poll);
+  poll=setInterval(async()=>{
+    const s=await fetch('/api/train/status?name='+encodeURIComponent(name)).then(r=>r.json());
+    $('tstep').textContent=s.step; $('tbar').style.width=(s.progress||0)+'%'; $('tmsg').textContent=s.message;
+    if(s.done){ clearInterval(poll);
+      if(s.error){ $('tstatus').className='status err'; $('tstatus').textContent=s.message; }
+      else{ $('tstatus').className='status done'; $('tstatus').innerHTML=`✅ ${s.message} — switch to Convert to use it.`; loadVoices(); }
+      $('tgo').disabled=false;
+    }
+  },3000);
+}
+</script>
+</body>
+</html>
