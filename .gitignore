@@ -22,3 +22,7 @@ train_data/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Voice recordings stay local (personal data)
+recordings/*
+!recordings/PUT-YOUR-RECORDING-HERE.txt
